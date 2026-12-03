@@ -166,19 +166,29 @@ export const formatExtensionFieldName = (intl, fieldConfig, messageName = 'fullN
   return [formattedParentName, formattedName].filter((part) => !!part).join(' - ');
 };
 
-export const derivativeImage = (blobCsid, derivative, rowData) => {
+export const derivativeImage = (blobCsid, derivative, rowData, compact = false) => {
   if (!blobCsid || !rowData) {
     return null;
   }
 
-  const alt = rowData.get('altText') || rowData.get('identificationNumber');
-  return <BlobImage csid={blobCsid} derivative={derivative} alt={alt} />;
+  const alt = rowData.get('altText');
+  const id = rowData.get('identificationNumber');
+  return (
+    <BlobImage
+      alt={alt}
+      compact={compact}
+      csid={blobCsid}
+      derivative={derivative}
+      identificationNumber={id}
+    />
+  );
 };
 
 export const thumbnailImage = (blobCsid, { rowData } = {}) => derivativeImage(
   blobCsid,
   DERIVATIVE_THUMBNAIL,
   rowData,
+  true,
 );
 
 export const smallImage = (blobCsid, { rowData } = {}) => derivativeImage(
