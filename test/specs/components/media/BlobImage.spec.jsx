@@ -12,7 +12,7 @@ describe('BlobImage', () => {
     formatRelative: () => null,
     formatNumber: () => null,
     formatPlural: () => null,
-    formatMessage: (message) => message,
+    formatMessage: () => null,
     formatHTMLMessage: () => null,
     now: () => null,
   };
@@ -35,5 +35,27 @@ describe('BlobImage', () => {
     const result = shallowRenderer.getRenderOutput();
 
     result.props.src.should.equal('blobs/1234/derivatives/Small/content');
+  });
+
+  it('should fall back to identificationNumber if altText is not present', () => {
+    let observedValues;
+    const defaultAltText = 'defaultAltText';
+    const intlWithFormat = {
+      formatMessage: (message, values) => {
+        observedValues = values;
+        return defaultAltText;
+      },
+    };
+
+    const shallowRenderer = createRenderer();
+    shallowRenderer.render(
+      <BlobImage csid="1234" derivative="Small" intl={intlWithFormat} identificationNumber="id" />,
+    );
+
+    const result = shallowRenderer.getRenderOutput();
+
+    result.props.alt.should.equal(defaultAltText);
+    observedValues.derivative.should.equal('Small');
+    observedValues.id.should.equal('id');
   });
 });
