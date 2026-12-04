@@ -36,7 +36,7 @@ const messages = defineMessages({
   },
 });
 
-function BlobImage(props) {
+export function BaseBlobImage(props) {
   const {
     alt,
     csid,
@@ -74,7 +74,7 @@ function BlobImage(props) {
   );
 }
 
-BlobImage.propTypes = propTypes;
-BlobImage.defaultProps = defaultProps;
+BaseBlobImage.propTypes = propTypes;
+BaseBlobImage.defaultProps = defaultProps;
 
-export default injectIntl(BlobImage);
+export default injectIntl(BaseBlobImage);
