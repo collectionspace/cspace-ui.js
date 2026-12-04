@@ -1,6 +1,8 @@
 import React from 'react';
 import PropTypes from 'prop-types';
-import { defineMessages, FormattedMessage } from 'react-intl';
+import {
+  defineMessages, injectIntl, intlShape, FormattedMessage,
+} from 'react-intl';
 import ImageContainer from '../../containers/media/ImageContainer';
 import { getDerivativePath } from '../../helpers/blobHelpers';
 
@@ -8,13 +10,17 @@ import styles from '../../../styles/cspace-ui/Image.css';
 
 const propTypes = {
   alt: PropTypes.string,
+  compact: PropTypes.bool,
   csid: PropTypes.string,
+  identificationNumber: PropTypes.string,
+  intl: intlShape,
   derivative: PropTypes.string,
 };
 
 const defaultProps = {
   alt: '',
   derivative: 'Thumbnail',
+  compact: true,
 };
 
 const messages = defineMessages({
@@ -23,20 +29,35 @@ const messages = defineMessages({
     description: 'Error message when no image can be displayed',
     defaultMessage: 'No Preview Image Available',
   },
+  defaultAltText: {
+    id: 'blob.defaultAltText',
+    description: 'Alt text to display when none exists for a record',
+    defaultMessage: '{derivative} for {id}',
+  },
 });
 
-const renderError = () => (
-  <div className={styles.noimage}>
-    <FormattedMessage {...messages.notFound} />
-  </div>
-);
-
-export default function BlobImage(props) {
+export function BaseBlobImage(props) {
   const {
     alt,
     csid,
+    identificationNumber,
+    intl,
     derivative,
+    compact,
   } = props;
+
+  // when compact is set, skip rendering altogether
+  const renderError = () => {
+    if (compact) {
+      return null;
+    }
+
+    return (
+      <div className={styles.noimage}>
+        <FormattedMessage {...messages.notFound} />
+      </div>
+    );
+  };
 
   if (!csid) {
     return renderError();
@@ -44,10 +65,16 @@ export default function BlobImage(props) {
 
   const path = getDerivativePath(csid, derivative);
 
+  const imageAltText = (alt && alt.length > 0)
+    ? alt
+    : intl.formatMessage(messages.defaultAltText, { derivative, id: identificationNumber });
+
   return (
-    <ImageContainer alt={alt} src={path} renderError={renderError} />
+    <ImageContainer alt={imageAltText} src={path} renderError={renderError} />
   );
 }
 
-BlobImage.propTypes = propTypes;
-BlobImage.defaultProps = defaultProps;
+BaseBlobImage.propTypes = propTypes;
+BaseBlobImage.defaultProps = defaultProps;
+
+export default injectIntl(BaseBlobImage);
