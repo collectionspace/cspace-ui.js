@@ -29,6 +29,7 @@ export default (configContext) => {
         order: 20,
         sortBy: 'restrictedmedia_common:identificationNumber',
         width: 200,
+        linkable: true,
       },
       title: {
         messages: defineMessages({
