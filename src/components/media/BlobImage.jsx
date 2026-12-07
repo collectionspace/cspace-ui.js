@@ -20,7 +20,7 @@ const propTypes = {
 const defaultProps = {
   alt: '',
   derivative: 'Thumbnail',
-  compact: true,
+  compact: false,
 };
 
 const messages = defineMessages({
