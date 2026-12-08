@@ -32,6 +32,10 @@
 - Improved contrast for SVG buttons in Media Viewer, headers in the Notification display, and text in the Advanced Search form (Criteria 1.4.3)
 - Remove redundant links from the grid and full detail search result views (Criteria 2.4.4)
 
+### Bug Fixes
+
+- Add messages for rights and rights in group
+
 ## v11.0.0
 
 ### Non-Breaking Changes
