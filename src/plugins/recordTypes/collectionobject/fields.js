@@ -6000,6 +6000,12 @@ export default (configContext) => {
           rightsGroup: {
             [config]: {
               repeating: true,
+              messages: defineMessages({
+                name: {
+                  id: 'field.collectionobjects_common.rightsGroup.name',
+                  defaultMessage: 'Rights',
+                },
+              }),
               view: {
                 type: CompoundInput,
               },
@@ -6185,6 +6191,12 @@ export default (configContext) => {
           rightsInGroup: {
             [config]: {
               repeating: true,
+              messages: defineMessages({
+                name: {
+                  id: 'field.collectionobjects_common.rightsInGroup.name',
+                  defaultMessage: 'Rights in',
+                },
+              }),
               view: {
                 type: CompoundInput,
               },
