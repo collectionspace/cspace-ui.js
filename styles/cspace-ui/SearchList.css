@@ -1,3 +1,5 @@
+@value breakpointCompact, breakpointMedium from '../dimensions.css';
+
 .detail {
   display: flex;
   flex-direction: column;
@@ -38,6 +40,8 @@
   margin-left: 1em;
   margin-right: 1em;
   width: 55%;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .description h2 {
@@ -57,12 +61,14 @@
 
 .info {
   flex-grow: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
   text-align: center;
 }
 
 .info > aside {
   background-color: aliceblue;
-  height: 200px;
+  min-height: 200px;
   margin-bottom: 1em;
   padding: 5px;
   display: flex;
@@ -77,4 +83,37 @@
 .info > aside > div > p {
   margin-top: 0;
   margin-bottom: 0;
+}
+
+@media (max-width: breakpointMedium) {
+  .innerDetail {
+    flex-wrap: wrap;
+    gap: 1em;
+  }
+
+  .imageContainer {
+    flex: 0 0 200px;
+    max-width: 100%;
+    margin-right: 0;
+  }
+
+  .description {
+    flex: 3 1 280px;
+    margin: 0;
+  }
+
+  .info {
+    flex: 1 1 160px;
+  }
+
+  .info > aside {
+    min-height: 0;
+    gap: 0.5em;
+  }
+}
+
+@media (max-width: breakpointCompact) {
+  .innerDetail {
+    padding: 15px;
+  }
 }

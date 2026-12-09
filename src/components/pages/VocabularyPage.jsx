@@ -253,12 +253,14 @@ export default class VocabularyPage extends Component {
             collapsed={false}
             collapsible={false}
             config={config}
+            headingLevel={2}
             history={history}
             isFiltered={!!filterValue}
             linkItems={false}
             name="vocabularyPage"
             pageSizeOptionListName="searchResultPagePageSizes"
             searchDescriptor={searchDescriptor}
+            selectedItemCsid={normalizedCsid}
             title={title}
             recordType={recordType}
             showSearchButton={false}

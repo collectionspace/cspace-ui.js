@@ -9,7 +9,12 @@ import dimensions from '../../../styles/dimensions.css';
 import styles from '../../../styles/cspace-ui/SearchResultTable.css';
 import emptyResultStyles from '../../../styles/cspace-ui/SearchResultEmpty.css';
 import { getListTypeFromResult } from '../../helpers/searchHelpers';
-import { isSortable } from './searchResultHelpers';
+import {
+  getPrimaryColumnName,
+  isSortable,
+  getSort,
+  messages as searchResultMessages,
+} from './searchResultHelpers';
 
 const rowHeight = parseInt(dimensions.inputHeight, 10);
 
@@ -18,86 +23,31 @@ const messages = defineMessages({
     id: 'searchResultTable.searchPending',
     defaultMessage: '⋯',
   },
-  rowLabel: {
-    id: 'searchResultTable.rowLabel',
-    description: 'The aria-label for a row',
-    defaultMessage: '{primary} selected row {index} of {total}',
-  },
 });
 
-const rowRenderer = (params, location, ariaLabel) => {
+const rowRenderer = (params, ariaLabel, ariaSelected) => {
   // This is a fork of react-virtualized's default row renderer:
   // https://github.com/bvaughn/react-virtualized/blob/master/source/Table/defaultRowRenderer.js
 
   const {
     className,
     columns,
-    index,
     key,
-    onRowClick,
-    // onRowDoubleClick,
-    // onRowMouseOut,
-    // onRowMouseOver,
-    // onRowRightClick,
-    rowData,
     style,
   } = params;
 
-  const a11yProps = {};
+  const a11yProps = {
+    'aria-label': ariaLabel,
+  };
 
-  if (
-    onRowClick // ||
-    // onRowDoubleClick ||
-    // onRowMouseOut ||
-    // onRowMouseOver ||
-    // onRowRightClick
-  ) {
-    a11yProps['aria-label'] = ariaLabel;
-    a11yProps.tabIndex = 0;
-
-    if (onRowClick) {
-      a11yProps.onClick = (event) => onRowClick({ event, index, rowData });
-    }
-
-    // if (onRowDoubleClick) {
-    //   a11yProps.onDoubleClick = event =>
-    //     onRowDoubleClick({ event, index, rowData });
-    // }
-
-    // if (onRowMouseOut) {
-    //   a11yProps.onMouseOut = event => onRowMouseOut({ event, index, rowData });
-    // }
-
-    // if (onRowMouseOver) {
-    //   a11yProps.onMouseOver = event => onRowMouseOver({ event, index, rowData });
-    // }
-
-    // if (onRowRightClick) {
-    //   a11yProps.onContextMenu = event =>
-    //     onRowRightClick({ event, index, rowData });
-    // }
-  }
-
-  if (location) {
-    return (
-      <Link
-        {...a11yProps}
-        className={className}
-        key={key}
-        role="row"
-        style={style}
-        to={location}
-      >
-        {columns}
-      </Link>
-    );
+  if (typeof ariaSelected !== 'undefined') {
+    a11yProps['aria-selected'] = ariaSelected;
   }
 
   return (
     <div
       {...a11yProps}
       className={className}
-      data-index={index}
       key={key}
       role="row"
       style={style}
@@ -108,6 +58,7 @@ const rowRenderer = (params, location, ariaLabel) => {
 };
 
 const propTypes = {
+  columnMinWidth: PropTypes.number,
   columnSetName: PropTypes.string,
   config: PropTypes.shape({
     listTypes: PropTypes.object,
@@ -126,6 +77,8 @@ const propTypes = {
   searchDescriptor: PropTypes.instanceOf(Immutable.Map),
   searchError: PropTypes.instanceOf(Immutable.Map),
   searchResult: PropTypes.instanceOf(Immutable.Map),
+  selectedItemCsid: PropTypes.string,
+  selectedItems: PropTypes.instanceOf(Immutable.Map),
   showCheckboxColumn: PropTypes.bool,
   renderCheckbox: PropTypes.func,
   renderHeader: PropTypes.func,
@@ -153,22 +106,12 @@ export default class SearchResultTable extends Component {
 
     this.getColumnConfig = this.getColumnConfig.bind(this);
     this.getItemLocation = this.getItemLocation.bind(this);
-    this.handleKeyDown = this.handleKeyDown.bind(this);
     this.handleRowClick = this.handleRowClick.bind(this);
     this.renderNoItems = this.renderNoItems.bind(this);
+    this.renderPrimaryCell = this.renderPrimaryCell.bind(this);
     this.renderRow = this.renderRow.bind(this);
     this.renderRowLabel = this.renderRowLabel.bind(this);
     this.sort = this.sort.bind(this);
-  }
-
-  handleKeyDown(event) {
-    if (event.key === 'Enter') {
-      const index = get(event, ['target', 'dataset', 'index']);
-
-      if (typeof index !== 'undefined') {
-        this.handleRowClick(event.target.dataset.index);
-      }
-    }
   }
 
   handleRowClick(index) {
@@ -290,45 +233,78 @@ export default class SearchResultTable extends Component {
       rowData,
     } = params;
 
-    const columnConfig = this.getColumnConfig();
-    const primaryCol = Object.keys(columnConfig)
-      .filter((col) => col !== 'workflowState')
-      .at(0);
-
+    const primaryCol = getPrimaryColumnName(this.getColumnConfig());
     const primaryData = rowData.get(primaryCol);
+
     const label = primaryData
-      ? intl.formatMessage(messages.rowLabel,
+      ? intl.formatMessage(searchResultMessages.rowLabel,
         { primary: primaryData, index: index + 1, total: totalItems })
       : 'row';
 
     return label;
   }
 
-  renderRow(params, totalItems) {
+  renderPrimaryCell({ cellData, rowData, rowIndex }) {
     const {
       getItemLocation,
       linkItems,
+      selectedItemCsid,
+      onItemClick,
+    } = this.props;
+
+    // Render the primary cell value as a link to the item, or as a button that acts on the item.
+    if (linkItems) {
+      const locationGetter = getItemLocation || this.getItemLocation;
+      const location = locationGetter(rowData);
+
+      if (location) {
+        return (
+          <Link className={styles.primaryLink} to={location}>{cellData}</Link>
+        );
+      }
+    } else if (onItemClick) {
+      const itemCsid = rowData.get('csid') || rowData.get('@csid');
+      const isSelected = !!selectedItemCsid && itemCsid === selectedItemCsid;
+
+      return (
+        <button
+          aria-current={isSelected ? 'true' : undefined}
+          className={styles.primaryButton}
+          type="button"
+          onClick={() => this.handleRowClick(rowIndex)}
+        >
+          {cellData}
+        </button>
+      );
+    }
+
+    return <>{cellData}</>;
+  }
+
+  renderRow(params, totalItems) {
+    const {
+      selectedItems,
+      showCheckboxColumn,
     } = this.props;
 
     const {
       rowData,
     } = params;
 
-    let location;
-
-    if (linkItems) {
-      const locationGetter = getItemLocation || this.getItemLocation;
-
-      location = locationGetter(rowData);
-    }
-
     const ariaLabel = this.renderRowLabel(params, totalItems);
 
-    return rowRenderer(params, location, ariaLabel);
+    let ariaSelected;
+
+    if (showCheckboxColumn) {
+      ariaSelected = selectedItems ? selectedItems.has(rowData.get('csid')) : false;
+    }
+
+    return rowRenderer(params, ariaLabel, ariaSelected);
   }
 
   renderTable() {
     const {
+      columnMinWidth,
       config,
       formatCellData,
       formatColumnLabel,
@@ -340,19 +316,11 @@ export default class SearchResultTable extends Component {
 
     if (searchResult) {
       const listType = getListTypeFromResult(config, searchResult);
-      const searchQuery = searchDescriptor.get('searchQuery');
 
       const listTypeConfig = config.listTypes[listType];
       const { listNodeName, itemNodeName } = listTypeConfig;
 
-      let sortColumnName = null;
-      let sortDir = null;
-
-      const sortSpec = searchQuery.get('sort');
-
-      if (sortSpec) {
-        [sortColumnName, sortDir] = sortSpec.split(' ');
-      }
+      const { sortBy, sortDir } = getSort(config, searchDescriptor);
 
       const list = searchResult.get(listNodeName);
       const pageSize = parseInt(list.get('pageSize'), 10);
@@ -371,6 +339,7 @@ export default class SearchResultTable extends Component {
       }
 
       const columnConfig = this.getColumnConfig();
+      const primaryColumnName = getPrimaryColumnName(columnConfig);
 
       const columns = Object.keys(columnConfig)
         .filter((name) => !columnConfig[name].disabled)
@@ -383,7 +352,7 @@ export default class SearchResultTable extends Component {
         .map((name) => {
           const column = columnConfig[name];
 
-          return {
+          const columnProps = {
             cellDataGetter: ({ dataKey, rowData }) => {
               let data = null;
 
@@ -405,10 +374,18 @@ export default class SearchResultTable extends Component {
             disableSort: !isSortable(column, searchDescriptor),
             flexGrow: column.flexGrow,
             flexShrink: column.flexShrink,
+            minWidth: column.minWidth
+              ?? (column.flexShrink === 0 ? undefined : columnMinWidth),
             label: formatColumnLabel(column),
             dataKey: column.dataKey || name,
             width: column.width,
           };
+
+          if (name === primaryColumnName) {
+            columnProps.cellRenderer = this.renderPrimaryCell;
+          }
+
+          return columnProps;
         });
 
       let heightBasis;
@@ -447,10 +424,9 @@ export default class SearchResultTable extends Component {
             rowCount={items.size}
             rowGetter={({ index }) => items.get(index)}
             showCheckboxColumn={showCheckboxColumn}
-            onRowClick={this.handleRowClick}
             renderCheckbox={renderCheckbox}
             sort={this.sort}
-            sortBy={sortColumnName}
+            sortBy={sortBy}
             sortDirection={sortDir === 'desc' ? Table.SortDirection.DESC : Table.SortDirection.ASC}
             noRowsRenderer={this.renderNoItems}
             rowRenderer={renderRowWithTotal}
@@ -473,12 +449,7 @@ export default class SearchResultTable extends Component {
     } = this.props;
 
     return (
-      // eslint-disable-next-line jsx-a11y/no-static-element-interactions
-      <div
-        className={styles.common}
-        role="presentation"
-        onKeyDown={this.handleKeyDown}
-      >
+      <div className={styles.common}>
         {renderHeader({ isSearchPending, searchError, searchResult })}
         {renderSelectBar()}
         {this.renderTable()}

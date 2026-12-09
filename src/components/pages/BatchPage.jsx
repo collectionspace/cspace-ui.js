@@ -332,11 +332,13 @@ export default class BatchPage extends Component {
           collapsed={false}
           collapsible={false}
           config={config}
+          headingLevel={2}
           history={history}
           isFiltered={!!filterValue}
           linkItems={false}
           name="batchPage"
           searchDescriptor={searchDescriptor}
+          selectedItemCsid={normalizedCsid}
           title={title}
           recordType={recordType}
           showSearchButton={false}

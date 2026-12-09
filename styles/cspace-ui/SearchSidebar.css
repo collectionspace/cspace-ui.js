@@ -1,3 +1,11 @@
+@value breakpointMedium from '../dimensions.css';
+
 .common {
   width: 30%;
+}
+
+@media (max-width: breakpointMedium) {
+  .common {
+    width: 100%;
+  }
 }

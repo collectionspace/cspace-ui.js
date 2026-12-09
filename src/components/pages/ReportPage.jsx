@@ -290,11 +290,13 @@ export default class ReportPage extends Component {
           collapsed={false}
           collapsible={false}
           config={config}
+          headingLevel={2}
           history={history}
           isFiltered={!!filterValue}
           linkItems={false}
           name="reportPage"
           searchDescriptor={searchDescriptor}
+          selectedItemCsid={normalizedCsid}
           title={title}
           recordType={recordType}
           showSearchButton={false}

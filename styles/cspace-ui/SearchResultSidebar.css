@@ -1,7 +1,20 @@
+@value tabHeight, breakpointMedium from '../dimensions.css';
+
 .common {
   width: 30%;
 }
 
 .closed {
   flex: none;
+}
+
+@media (max-width: breakpointMedium) {
+  .common {
+    width: 100%;
+  }
+
+  .common,
+  .closed {
+    padding-top: tabHeight;
+  }
 }

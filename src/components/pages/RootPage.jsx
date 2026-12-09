@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import PropTypes from 'prop-types';
 import { Switch } from 'react-router';
 import { defineMessages, injectIntl, intlShape } from 'react-intl';
@@ -6,6 +6,7 @@ import { Helmet } from 'react-helmet';
 import classNames from 'classnames';
 import ProtectedRouteContainer from '../../containers/routes/ProtectedRouteContainer';
 import PublicRoute from '../routes/PublicRoute';
+import RouteFocusManager from '../routes/RouteFocusManager';
 import AdminPageContainer from '../../containers/pages/AdminPageContainer';
 import AuthorizePageContainer from '../../containers/pages/AuthorizePageContainer';
 import AuthorizedPageContainer from '../../containers/pages/AuthorizedPageContainer';
@@ -14,6 +15,7 @@ import ContentViewerPageContainer from '../../containers/pages/ContentViewerPage
 import CreatePageContainer from '../../containers/pages/CreatePageContainer';
 import DashboardPage from './DashboardPage';
 import ExportViewerPageContainer from '../../containers/pages/ExportViewerPageContainer';
+import LandingPage from './LandingPage';
 import ToolPageContainer from '../../containers/pages/ToolPageContainer';
 import WelcomePage from './WelcomePage';
 import SearchResultRoute from './search/SearchResultRoute';
@@ -44,11 +46,12 @@ function RootPage(props) {
     intl,
   } = props;
 
+  const rootRef = useRef(null);
   const classes = classNames(styles.common, className);
   const title = intl.formatMessage(messages.title);
 
   return (
-    <div className={classes}>
+    <div className={classes} ref={rootRef}>
       <Helmet
         defaultTitle={title}
         titleTemplate={`%s | ${title}`}
@@ -69,6 +72,7 @@ function RootPage(props) {
         <PublicRoute path="/authorize" component={AuthorizePageContainer} decorated={false} />
         <PublicRoute path="/authorized" component={AuthorizedPageContainer} decorated={false} />
 
+        <ProtectedRouteContainer path="/home" component={LandingPage} />
         <ProtectedRouteContainer path="/dashboard" component={DashboardPage} />
         <ProtectedRouteContainer path="/create" component={injectIntl(CreatePageContainer)} />
         <ProtectedRouteContainer path="/tool" component={ToolPageContainer} />
@@ -118,6 +122,7 @@ function RootPage(props) {
         />
       </Switch>
 
+      <RouteFocusManager rootRef={rootRef} />
       <NotificationBarContainer />
     </div>
   );

@@ -2,16 +2,13 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import PropTypes from 'prop-types';
 import Immutable from 'immutable';
-import { FormattedMessage, injectIntl, intlShape } from 'react-intl';
-import { components as inputComponents } from 'cspace-input';
+import { injectIntl, intlShape } from 'react-intl';
 import { useConfig } from '../../config/ConfigProvider';
 import { SEARCH_RESULT_PAGE_SEARCH_NAME } from '../../../constants/searchNames';
 
 import styles from '../../../../styles/cspace-ui/SearchList.css';
 import SearchResultCheckbox from '../SearchResultCheckbox';
 import SearchResultImage from '../SearchResultImage';
-
-const { Button } = inputComponents;
 
 const propTypes = {
   intl: intlShape,
@@ -43,23 +40,6 @@ const propTypes = {
 };
 
 const DETAIL_DERIVATIVE = 'Small';
-
-const renderEditButton = (location, state) => {
-  const button = (
-    <Button name="edit">
-      <FormattedMessage
-        id="searchDetailList.editLabel"
-        description="Label of the edit record button."
-        defaultMessage="Edit Record"
-      />
-    </Button>
-  );
-  return location ? (
-    <Link to={{ pathname: location, state }}>
-      {button}
-    </Link>
-  ) : button;
-};
 
 function DetailItem({
   intl, item, index, detailConfig, searchDescriptor, listType, selectedItems,
@@ -125,12 +105,9 @@ function DetailItem({
     <SearchResultImage
       derivative={DETAIL_DERIVATIVE}
       item={item}
-      location={location}
-      state={state}
     />
   );
 
-  const editButton = renderEditButton(location, state);
   return (
     <div className={styles.innerDetail}>
       <div className={styles.imageContainer}>
@@ -145,7 +122,6 @@ function DetailItem({
       {renderDescriptionBlock()}
       <div className={styles.info}>
         {renderInfo()}
-        {editButton}
       </div>
     </div>
   );

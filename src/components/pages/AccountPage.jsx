@@ -292,6 +292,7 @@ export default class AccountPage extends Component {
             collapsed={false}
             collapsible={false}
             config={config}
+            headingLevel={2}
             history={history}
             isFiltered={!!filterValue}
             linkItems={false}
@@ -299,6 +300,7 @@ export default class AccountPage extends Component {
             name={SEARCH_RESULT_ACCOUNT_PAGE}
             pageSizeOptionListName="searchResultPagePageSizes"
             searchDescriptor={searchDescriptor}
+            selectedItemCsid={normalizedCsid}
             title={title}
             recordType={recordType}
             showSearchButton={false}

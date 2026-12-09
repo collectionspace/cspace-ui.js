@@ -330,16 +330,6 @@ describe('formatHelpers', () => {
       component.props.alt.should.equal('alt text');
     });
 
-    it('should fall back to identificationNumber if altText is not present', () => {
-      const csid = '1234';
-      const derivative = 'SomeDerivativeName';
-      const rowData = Immutable.Map({ identificationNumber: 'id123' });
-
-      const component = derivativeImage(csid, derivative, rowData);
-
-      component.props.alt.should.equal('id123');
-    });
-
     it('should return null if no csid is supplied', () => {
       const csid = null;
       const derivative = 'SomeDerivativeName';

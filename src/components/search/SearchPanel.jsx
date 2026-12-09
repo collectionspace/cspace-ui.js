@@ -34,10 +34,12 @@ const propTypes = {
   collapsed: PropTypes.bool,
   collapsible: PropTypes.bool,
   color: PropTypes.string,
+  columnMinWidth: PropTypes.number,
   columnSetName: PropTypes.string,
   config: PropTypes.shape({
     listTypes: PropTypes.object,
   }),
+  headingLevel: PropTypes.number,
   isFiltered: PropTypes.bool,
   linkItems: PropTypes.bool,
   name: PropTypes.string,
@@ -48,6 +50,7 @@ const propTypes = {
   searchError: PropTypes.instanceOf(Immutable.Map),
   searchIsPending: PropTypes.bool,
   searchResult: PropTypes.instanceOf(Immutable.Map),
+  selectedItemCsid: PropTypes.string,
   listType: PropTypes.string,
   title: PropTypes.node,
   showAddButton: PropTypes.bool,
@@ -64,7 +67,9 @@ const propTypes = {
 
 const defaultProps = {
   collapsible: true,
+  columnMinWidth: 60,
   columnSetName: 'default',
+  headingLevel: 3,
   listType: 'common',
   pageSizeOptionListName: 'searchPanelPageSizes',
   showSearchButton: true,
@@ -283,6 +288,7 @@ export default class SearchPanel extends Component {
   renderHeader() {
     const {
       config,
+      headingLevel,
       isFiltered,
       searchResult,
       title,
@@ -314,8 +320,10 @@ export default class SearchPanel extends Component {
       headerContent = title;
     }
 
+    const Heading = `h${headingLevel}`;
+
     return (
-      <h3>{headerContent}</h3>
+      <Heading>{headerContent}</Heading>
     );
   }
 
@@ -362,6 +370,7 @@ export default class SearchPanel extends Component {
       collapsed,
       collapsible,
       color,
+      columnMinWidth,
       columnSetName,
       config,
       linkItems,
@@ -370,6 +379,7 @@ export default class SearchPanel extends Component {
       recordType,
       recordData,
       searchDescriptor,
+      selectedItemCsid,
       showAddButton,
       showCheckboxColumn,
       renderCheckbox,
@@ -436,6 +446,7 @@ export default class SearchPanel extends Component {
           recordType={recordType}
         >
           <SearchResultTableContainer
+            columnMinWidth={columnMinWidth}
             columnSetName={columnSetName}
             config={config}
             linkItems={linkItems}
@@ -443,6 +454,7 @@ export default class SearchPanel extends Component {
             recordType={recordType}
             searchName={name}
             searchDescriptor={searchDescriptor}
+            selectedItemCsid={selectedItemCsid}
             showCheckboxColumn={showCheckboxColumn}
             renderCheckbox={renderCheckbox}
             renderHeader={renderTableHeader}

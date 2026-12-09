@@ -9,7 +9,7 @@ import { get } from 'lodash';
 import classNames from 'classnames';
 import styles from '../../../styles/cspace-ui/SortBy.css';
 import { useConfig } from '../config/ConfigProvider';
-import { isSortable } from './searchResultHelpers';
+import { isSortable, getSort } from './searchResultHelpers';
 
 const { DropdownMenuInput, Button } = components;
 
@@ -20,11 +20,11 @@ const messages = defineMessages({
   },
   ascendingLabel: {
     id: 'search.sortDir.ascending.label',
-    defaultMessage: 'Current sort: ascending',
+    defaultMessage: 'Sort: ascending',
   },
   descendingLabel: {
     id: 'search.sortDir.descending.label',
-    defaultMessage: 'Current sort: descending',
+    defaultMessage: 'Sort: descending',
   },
 });
 
@@ -34,7 +34,6 @@ function SortBy({
   onSortDirChange,
   recordType,
   searchDescriptor,
-  sort,
 }) {
   const config = useConfig();
   const sortConfig = get(config, ['recordTypes', recordType, 'sort'])
@@ -43,11 +42,6 @@ function SortBy({
   if (!sortConfig) {
     return null;
   }
-
-  const {
-    defaultSortBy = 'updatedAt',
-    defaultSortDirection = 'desc',
-  } = sortConfig;
 
   const options = Object.keys(sortConfig)
     .filter((key) => (searchDescriptor
@@ -63,7 +57,7 @@ function SortBy({
       };
     });
 
-  const [sortBy, sortDir] = sort?.split(' ') ?? [defaultSortBy, defaultSortDirection];
+  const { sortBy, sortDir } = getSort(config, searchDescriptor);
   const inputId = 'sortBy';
   const input = (
     <DropdownMenuInput
@@ -74,10 +68,12 @@ function SortBy({
     />
   );
 
-  const sortDirLabel = sortDir === 'desc' ? intl.formatMessage(messages.descendingLabel)
-    : intl.formatMessage(messages.ascendingLabel);
+  // use the inverse of the current sort to reflect what will be applied on click
+  const sortDirLabel = sortDir === 'desc' ? intl.formatMessage(messages.ascendingLabel)
+    : intl.formatMessage(messages.descendingLabel);
   const sortDirButton = (
     <Button
+      aria-label={sortDirLabel}
       title={sortDirLabel}
       className="material-icons"
       onClick={() => onSortDirChange()}
@@ -108,7 +104,6 @@ SortBy.propTypes = {
   onSortDirChange: PropTypes.func,
   recordType: PropTypes.string,
   searchDescriptor: PropTypes.object,
-  sort: PropTypes.string,
 };
 
 export default injectIntl(SortBy);
